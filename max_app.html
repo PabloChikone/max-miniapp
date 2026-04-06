@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>MAX Mini App</title>
+    <script src="https://unpkg.com/@maxsdk/bridge@latest/dist/index.umd.js"></script>
+</head>
+<body>
+    <div id="content"></div>
+    <script>
+        // Инициализация MAX Bridge
+        if (window.MAXBridge) {
+            window.MAXBridge.ready();
+        }
+        
+        // Функция получения данных пользователя
+        function getUserData() {
+            if (window.MAXBridge) {
+                window.MAXBridge.getUser().then(user => {
+                    const userId = user.id;
+                    const allowedId = 214357360;
+                    const contentDiv = document.getElementById('content');
+                    
+                    if (userId === allowedId) {
+                        contentDiv.innerHTML = `
+                            <h1>✅ Привет, MAX бот работает!</h1>
+                            <p>Доступ разрешен для пользователя MAX (ID: ${userId})</p>
+                        `;
+                    } else {
+                        contentDiv.innerHTML = `
+                            <h1>❌ Доступ запрещен</h1>
+                            <p>Ваш ID: ${userId || "не определен"}</p>
+                            <p>Разрешенный ID: ${allowedId}</p>
+                        `;
+                    }
+                }).catch(err => {
+                    document.getElementById('content').innerHTML = `<p>Ошибка получения данных: ${err.message}</p>`;
+                });
+            } else {
+                document.getElementById('content').innerHTML = '<p>MAX Bridge не загружен. Откройте приложение внутри MAX.</p>';
+            }
+        }
+        
+        getUserData();
+    </script>
+</body>
+</html>
