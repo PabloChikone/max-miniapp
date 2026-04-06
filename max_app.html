@@ -5,95 +5,26 @@
     <title>MAX Mini App</title>
 </head>
 <body>
-    <div id="content">Загрузка...</div>
+    <div id="content">Проверка доступа...</div>
     <script>
-        // Альтернативный способ подключения MAX Bridge
-        (function() {
-            // Функция для получения параметров из URL
-            function getUrlParams() {
-                const params = new URLSearchParams(window.location.search);
-                return {
-                    userId: params.get('user_id'),
-                    startParam: params.get('startapp')
-                };
-            }
-            
-            // Функция для получения данных через Telegram WebApp (если MAX его использует)
-            function getTelegramData() {
-                if (window.Telegram && window.Telegram.WebApp) {
-                    const tg = window.Telegram.WebApp;
-                    const user = tg.initDataUnsafe?.user;
-                    return user ? user.id : null;
-                }
-                return null;
-            }
-            
-            const allowedId = 214357360;
-            const contentDiv = document.getElementById('content');
-            
-            // Пытаемся получить ID разными способами
-            let userId = null;
-            
-            // Способ 1: через URL параметр (для диплинков)
-            const urlParams = getUrlParams();
-            if (urlParams.userId) {
-                userId = parseInt(urlParams.userId);
-                contentDiv.innerHTML = `<p>ID из URL: ${userId}</p>`;
-            }
-            
-            // Способ 2: через Telegram WebApp
-            const tgUserId = getTelegramData();
-            if (tgUserId) {
-                userId = tgUserId;
-                contentDiv.innerHTML = `<p>ID из Telegram: ${userId}</p>`;
-            }
-            
-            // Способ 3: если MAX передает данные через postMessage
-            window.addEventListener('message', function(event) {
-                if (event.data && event.data.user) {
-                    userId = event.data.user.id;
-                    contentDiv.innerHTML = `<p>ID из postMessage: ${userId}</p>`;
-                    checkAccess(userId);
-                }
-            });
-            
-            function checkAccess(uid) {
-                if (uid === allowedId) {
-                    contentDiv.innerHTML = `
-                        <h1>✅ Привет, MAX бот работает!</h1>
-                        <p>Доступ разрешен для пользователя MAX (ID: ${uid})</p>
-                        <p>start_param: ${urlParams.startParam || 'не передан'}</p>
-                    `;
-                } else {
-                    contentDiv.innerHTML = `
-                        <h1>❌ Доступ запрещен</h1>
-                        <p>Ваш ID: ${uid || "не определен"}</p>
-                        <p>Разрешенный ID: ${allowedId}</p>
-                        <hr>
-                        <p><small>Попробуйте очистить кэш приложения MAX:<br>
-                        Профиль → Память → Очистить кэш</small></p>
-                    `;
-                }
-            }
-            
-            // Если ID уже определили
-            if (userId) {
-                checkAccess(userId);
-            } else {
-                // Сообщаем, что ждем данные
-                setTimeout(() => {
-                    if (contentDiv.innerHTML === 'Загрузка...') {
-                        contentDiv.innerHTML = `
-                            <h1>⚠️ Данные пользователя не получены</h1>
-                            <p>Убедитесь, что вы открыли приложение через MAX.</p>
-                            <p><strong>Совет:</strong> Очистите кэш MAX:<br>
-                            Профиль → Память → Очистить кэш</p>
-                            <p>После очистки кэша перезапустите приложение и попробуйте снова.</p>
-                        `;
-                    }
-                }, 3000);
-            }
-        })();
+        const allowedId = 214357360;
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = parseInt(urlParams.get('user_id'));
+        const contentDiv = document.getElementById('content');
+        
+        if (userId === allowedId) {
+            contentDiv.innerHTML = `
+                <h1>✅ Привет, MAX бот работает!</h1>
+                <p>Доступ разрешен для пользователя MAX (ID: ${userId})</p>
+            `;
+        } else {
+            contentDiv.innerHTML = `
+                <h1>❌ Доступ запрещен</h1>
+                <p>Ваш ID: ${userId || "не передан"}</p>
+                <p>Разрешенный ID: ${allowedId}</p>
+                <p>У вас нет прав для просмотра этой страницы.</p>
+            `;
+        }
     </script>
 </body>
 </html>
