@@ -6,16 +6,12 @@
     <script src="https://unpkg.com/@maxsdk/bridge@latest/dist/index.umd.js"></script>
 </head>
 <body>
-    <div id="content"></div>
+    <div id="content">Загрузка...</div>
     <script>
-        // Инициализация MAX Bridge
-        if (window.MAXBridge) {
-            window.MAXBridge.ready();
-        }
-        
-        // Функция получения данных пользователя
-        function getUserData() {
+        // Ждем загрузки MAX Bridge
+        function init() {
             if (window.MAXBridge) {
+                window.MAXBridge.ready();
                 window.MAXBridge.getUser().then(user => {
                     const userId = user.id;
                     const allowedId = 214357360;
@@ -34,14 +30,15 @@
                         `;
                     }
                 }).catch(err => {
-                    document.getElementById('content').innerHTML = `<p>Ошибка получения данных: ${err.message}</p>`;
+                    document.getElementById('content').innerHTML = `<p>Ошибка: ${err.message}</p>`;
                 });
             } else {
                 document.getElementById('content').innerHTML = '<p>MAX Bridge не загружен. Откройте приложение внутри MAX.</p>';
             }
         }
         
-        getUserData();
+        // Запускаем после загрузки страницы
+        window.addEventListener('load', init);
     </script>
 </body>
 </html>
